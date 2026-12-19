@@ -97,7 +97,7 @@ def build_frames(mono_path, body_path):
     draw.rounded_rectangle(scaled_box((562, 57, 829, 342)),
                            radius=5 * SCALE, fill="#0B0B0B", outline="#242424", width=SCALE)
     draw.text(scaled_box((34, 72)), "@medhansh-19", font=handle, fill=ACCENT)
-    draw.text(scaled_box((34, 314)), "I build native apps and experiment with applied ML.",
+    draw.text(scaled_box((34, 314)), "I write code to see what happens.",
               font=body, fill="#B9B6B3")
     draw.text(scaled_box((34, 388)), "Featured projects", font=section_title, fill="#F2F0ED",
               stroke_width=1)

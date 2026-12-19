@@ -1,7 +1,7 @@
 <div>
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile-header.png?v=2">
-    <img src="./assets/profile-header.gif?v=2" alt="Medhansh Adhlakha (@medhansh-19). I build native apps and experiment with applied ML. Featured projects below." width="876">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile-header.png?v=3">
+    <img src="./assets/profile-header.gif?v=3" alt="Medhansh Adhlakha (@medhansh-19). I write code to see what happens. Featured projects below." width="876">
   </picture>
   <a href="https://github.com/medhansh-19/Afterglow"><picture>
     <source media="(max-width: 600px)" srcset="./assets/project-afterglow-compact.png">
