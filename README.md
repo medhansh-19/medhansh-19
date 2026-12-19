@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/profile-header.png">
-  <img src="./assets/profile-header.gif" alt="Medhansh Adhlakha (@medhansh-19), with an ASCII portrait. I build native apps and experiment with applied ML." width="876">
+  <img src="./assets/profile-header.gif" alt="Medhansh Adhlakha (@medhansh-19), . I build native apps and experiment with applied ML." width="876">
 </picture>
 
 ## Featured projects
