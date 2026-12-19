@@ -1,9 +1,9 @@
-"""Render the profile header from the editable ASCII grids in header-art.json.
+"""Render the profile header from header-art.json and the matching project rows.
 
 Install Pillow, then run:
     python scripts/render_header.py --mono path/to/IBMPlexMono-Medium.ttf --body path/to/Inter.ttf
 
-IBM Plex Mono and Inter are available from Google Fonts. Both output files are
+IBM Plex Mono and Inter are available from Google Fonts. The output files are
 committed, so viewing the profile requires no renderer or external font requests.
 """
 
@@ -15,15 +15,33 @@ from random import Random
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-WIDTH, HEIGHT = 876, 400
+WIDTH, HEIGHT = 876, 427
 SCALE = 4
 SCRAMBLE = "01?/#%*+=:[]{}"
 ACCENT = "#D0B5A6"
 STEPS = 12
+PROJECTS = (
+    ("afterglow", "Afterglow", "Swift",
+     "A macOS music display with synced lyrics, album colors, and audio-reactive visuals."),
+    ("weave", "Weave", "TypeScript",
+     "An Expo social app built around GitHub, developed with ACM VIT."),
+)
 
 
 def scaled_box(box):
     return tuple(value * SCALE for value in box)
+
+
+def panel(width, height, *, first=False, last=False):
+    image = Image.new("RGB", scaled_box((width, height)), "#080808")
+    radius = 14
+    bounds = (0, 0 if first else -radius, width - 1,
+              height - 1 if last else height + radius)
+    ImageDraw.Draw(image).rounded_rectangle(
+        scaled_box(bounds), radius=radius * SCALE,
+        fill="#000000", outline="#292929", width=SCALE,
+    )
+    return image
 
 
 def load_art():
@@ -72,10 +90,9 @@ def build_frames(mono_path, body_path):
     name_font = ImageFont.truetype(mono_path, 30)
     portrait_font = ImageFont.truetype(mono_path, 8 * SCALE)
     body = ImageFont.truetype(body_path, 16 * SCALE)
-    base = Image.new("RGB", scaled_box((WIDTH, HEIGHT)), "#080808")
+    section_title = ImageFont.truetype(body_path, 23 * SCALE)
+    base = panel(WIDTH, HEIGHT, first=True)
     draw = ImageDraw.Draw(base)
-    draw.rounded_rectangle(scaled_box((0, 0, WIDTH - 1, HEIGHT - 1)),
-                           radius=14 * SCALE, fill="#000000", outline="#292929", width=SCALE)
     draw.rounded_rectangle(scaled_box((551, 45, 840, 354)),
                            radius=9 * SCALE, fill="#090909", outline="#323232", width=SCALE)
     draw.rounded_rectangle(scaled_box((562, 57, 829, 342)),
@@ -84,6 +101,8 @@ def build_frames(mono_path, body_path):
     draw.text(scaled_box((34, 314)), "I build native apps and experiment with applied ML.",
               font=body, fill="#B9B6B3")
     draw.text(scaled_box((696, 336)), "ASCII portrait", font=caption, fill=ACCENT, anchor="md")
+    draw.text(scaled_box((34, 388)), "Featured projects", font=section_title, fill="#F2F0ED",
+              stroke_width=1)
 
     for step in range(STEPS + 1):
         progress = step / STEPS
@@ -93,6 +112,37 @@ def build_frames(mono_path, body_path):
         draw_ascii(draw, names[1], (34, 193), (4.5, 4.6), name_font, progress, 67, "#6E6964", 0.38)
         draw_ascii(draw, portrait, (571, 67), (4.8, 6.5), portrait_font, progress, 83, "#715856", 0.24)
         yield canvas.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+
+
+def draw_project(width, name, language, description, mono_path, body_path, *, last):
+    compact = width < WIDTH
+    height = 109 if compact else 95
+    inset = 24 if compact else 34
+    image = panel(width, height, last=last)
+    draw = ImageDraw.Draw(image)
+    title = ImageFont.truetype(body_path, 25 * SCALE)
+    copy = ImageFont.truetype(body_path, (19 if compact else 16) * SCALE)
+    label = ImageFont.truetype(mono_path, 13 * SCALE)
+    arrow = ImageFont.truetype(body_path, 19 * SCALE)
+    draw.line(scaled_box((inset, 0, width - inset, 0)), fill="#2B2B2B", width=SCALE)
+    draw.text(scaled_box((inset, 15)), name, font=title, fill="#F2F0ED", stroke_width=1)
+    label_x = width - inset - 31
+    draw.text(scaled_box((label_x, 30)), language, font=label, fill=ACCENT, anchor="rm")
+    draw.text(scaled_box((width - inset, 30)), "↗", font=arrow, fill=ACCENT, anchor="rm")
+
+    line = ""
+    y = 48
+    max_line_width = (width - 2 * inset) * SCALE
+    for word in description.split():
+        extended = f"{line} {word}" if line else word
+        if draw.textlength(extended, font=copy) <= max_line_width:
+            line = extended
+        else:
+            draw.text(scaled_box((inset, y)), line, font=copy, fill="#B9B6B3")
+            y += 24
+            line = word
+    draw.text(scaled_box((inset, y)), line, font=copy, fill="#B9B6B3")
+    return image.resize((width, height), Image.Resampling.LANCZOS)
 
 
 def main():
@@ -111,6 +161,11 @@ def main():
     # With no GIF loop extension, playback stops on the final frame.
     gif_frames[0].save(out / "profile-header.gif", save_all=True, append_images=gif_frames[1:],
                        duration=[100] + [80] * (STEPS - 1) + [1000], optimize=True)
+    for index, (slug, name, language, description) in enumerate(PROJECTS):
+        for width, suffix in ((WIDTH, ""), (500, "-compact")):
+            project = draw_project(width, name, language, description, args.mono, args.body,
+                                   last=index == len(PROJECTS) - 1)
+            project.save(out / f"project-{slug}{suffix}.png", optimize=True)
 
 
 if __name__ == "__main__":
