@@ -86,7 +86,6 @@ def draw_ascii(draw, rows, origin, spacing, font, progress, seed, noise_color, n
 def build_frames(mono_path, body_path):
     names, portrait = load_art()
     handle = ImageFont.truetype(mono_path, 14 * SCALE)
-    caption = ImageFont.truetype(mono_path, 10 * SCALE)
     name_font = ImageFont.truetype(mono_path, 30)
     portrait_font = ImageFont.truetype(mono_path, 8 * SCALE)
     body = ImageFont.truetype(body_path, 16 * SCALE)
@@ -100,7 +99,6 @@ def build_frames(mono_path, body_path):
     draw.text(scaled_box((34, 72)), "@medhansh-19", font=handle, fill=ACCENT)
     draw.text(scaled_box((34, 314)), "I build native apps and experiment with applied ML.",
               font=body, fill="#B9B6B3")
-    draw.text(scaled_box((696, 336)), "ASCII portrait", font=caption, fill=ACCENT, anchor="md")
     draw.text(scaled_box((34, 388)), "Featured projects", font=section_title, fill="#F2F0ED",
               stroke_width=1)
 
@@ -110,7 +108,7 @@ def build_frames(mono_path, body_path):
         draw = ImageDraw.Draw(canvas)
         draw_ascii(draw, names[0], (34, 100), (4.5, 4.6), name_font, progress, 41, "#6E6964", 0.38)
         draw_ascii(draw, names[1], (34, 193), (4.5, 4.6), name_font, progress, 67, "#6E6964", 0.38)
-        draw_ascii(draw, portrait, (571, 67), (4.8, 6.5), portrait_font, progress, 83, "#715856", 0.24)
+        draw_ascii(draw, portrait, (571, 78), (4.8, 6.5), portrait_font, progress, 83, "#715856", 0.24)
         yield canvas.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
 
 
